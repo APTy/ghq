@@ -19,7 +19,7 @@ const BoardArrow: React.FC<BoardArrowProps> = ({
   to,
   className,
 }) => {
-  const strokeWidth = squareSize / 5;
+  const strokeWidth = squareSize * 0.22;
   const angle = Math.atan2(to[0] - from[0], to[1] - from[1]);
   const isDiagonal = from[0] !== to[0] && from[1] !== to[1];
   const offset = isDiagonal ? squareSize * 0.4 : squareSize * 0.2;
@@ -45,7 +45,7 @@ const BoardArrow: React.FC<BoardArrowProps> = ({
         pointerEvents: "none",
         width: "100%",
         height: "100%",
-        opacity: 0.4,
+        opacity: 0.6,
       }}
       className={className}
     >

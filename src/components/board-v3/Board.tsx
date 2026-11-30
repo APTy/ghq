@@ -150,7 +150,7 @@ export default function Board({
             squareSize={squareSize}
             from={boardArrow.from}
             to={boardArrow.to}
-            className={classNames("fill-green-600 stroke-green-600")}
+            className={classNames("fill-[#ffab00] stroke-[#ffab00]")}
           />
         ))}
       </BoardContainer>
