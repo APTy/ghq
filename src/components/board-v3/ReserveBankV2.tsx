@@ -62,5 +62,5 @@ export function ReserveBankV2(props: {
     );
   }
 
-  return <div className="flex flex-1 gap-2">{reserves}</div>;
+  return <div className="game-reserve-bank flex flex-1 gap-2">{reserves}</div>;
 }

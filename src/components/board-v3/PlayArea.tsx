@@ -89,12 +89,13 @@ export default function PlayArea({
         isTutorial
           ? "flex flex-col w-[360px]"
           : classNames(
-              "flex flex-col w-[360px] md:w-[600px] lg:w-[600px] overflow-x-hidden overflow-y-auto gap-1",
+              "game-play-area flex flex-col w-[360px] md:w-[600px] lg:w-[600px] overflow-x-hidden overflow-y-auto gap-1",
               className
             )
       }
     >
       <Reserve
+        position="top"
         game={game}
         match={match}
         users={users}
@@ -118,7 +119,7 @@ export default function PlayArea({
         chatMessages={game.chatMessages}
         squareSize={squareSize}
       />
-      <div className="flex flex-col">
+      <div className="game-board-column flex flex-col">
         <Board
           game={game}
           board={animatedBoard}
@@ -142,6 +143,7 @@ export default function PlayArea({
         />
       </div>
       <Reserve
+        position="bottom"
         game={game}
         match={match}
         users={users}
@@ -165,16 +167,18 @@ export default function PlayArea({
         chatMessages={game.chatMessages}
         squareSize={squareSize}
       />
-      <ControlsView
-        game={game}
-        seek={seek}
-        settings={settings}
-        cancel={() => setUserActionState({})}
-        replay={() => replay()}
-        togglePOV={() =>
-          setOverridePOV((pov) => (pov === "RED" ? "BLUE" : "RED"))
-        }
-      />
+      <div className="game-board-controls">
+        <ControlsView
+          game={game}
+          seek={seek}
+          settings={settings}
+          cancel={() => setUserActionState({})}
+          replay={() => replay()}
+          togglePOV={() =>
+            setOverridePOV((pov) => (pov === "RED" ? "BLUE" : "RED"))
+          }
+        />
+      </div>
     </div>
   );
 }
@@ -192,11 +196,11 @@ function useBoardDimensions(preferSmall: boolean) {
       return [squareSizes.large, pieceSizes.large];
     }
 
-    if (smallestDim && smallestDim - squareSizes.large * 8 >= 0) {
-      return [squareSizes.large, pieceSizes.large];
-    } else {
-      return [squareSizes.small, pieceSizes.small];
-    }
+    const squareSize = smallestDim / 8;
+    const pieceRatio = smallestDim <= 360
+      ? pieceSizes.small / squareSizes.small
+      : pieceSizes.large / squareSizes.large;
+    return [squareSize, squareSize * pieceRatio];
   }, [width, height]);
 
   if (preferSmall) {

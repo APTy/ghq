@@ -34,6 +34,7 @@ export default function Reserve({
   sendChatMessage,
   chatMessages,
   squareSize,
+  position,
 }: {
   game: GameClient;
   match?: MatchV3;
@@ -46,6 +47,7 @@ export default function Reserve({
   users: User[];
   selectReserve: (kind: keyof ReserveFleet, isMouseDown: boolean) => void;
   squareSize: number;
+  position: "top" | "bottom";
 }) {
   const { usersOnline } = useMatchmaking();
   const playerIndex = player === "RED" ? 0 : 1;
@@ -84,16 +86,16 @@ export default function Reserve({
   }
 
   return (
-    <>
-      <LatestChatMessage player={player} chatMessages={chatMessages} />
+    <div className={`game-player game-player-${player.toLowerCase()} game-player-${position}`}>
       <div
         className={cn(
-          "items-center justify-center flex flex-col w-full px-1 gap-1",
+          "game-player-content items-center justify-center flex flex-col w-full px-1 gap-1",
           player === "RED" && "flex-col-reverse"
         )}
       >
-        <div className="flex justify-between gap-1 w-full">
-          <div className="flex gap-2 items-center flex-1">
+        <div className="game-player-info flex justify-between gap-1 w-full">
+          <div className="game-player-name flex gap-2 items-center flex-1">
+            <LatestChatMessage player={player} chatMessages={chatMessages} />
             {game.isOnline && <ConnectionStatus isConnected={!!isConnected} />}
             {user ? (
               <Username user={user} includeElo />
@@ -117,7 +119,7 @@ export default function Reserve({
             />
           </div>
         </div>
-        <div className="flex gap-3 md:gap-5 items-center">
+        <div className="game-player-reserves flex gap-3 md:gap-5 items-center">
           <ReserveBankV2
             player={player}
             reserve={game.reserves(player)}
@@ -140,7 +142,7 @@ export default function Reserve({
           )} */}
         </div>
       </div>
-    </>
+    </div>
   );
 }
 

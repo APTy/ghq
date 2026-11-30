@@ -61,7 +61,7 @@ export default function Sidebar({
   return (
     <div
       className={classNames(
-        "w-full md:w-[450px] bg-card/80 h-screen overflow-y-auto shadow-lg transition-shadow duration-300 shadow-slate-400 dark:shadow-black/40 space-y-3",
+        "game-sidebar w-full md:w-[450px] bg-card/80 h-screen overflow-y-auto shadow-lg transition-shadow duration-300 shadow-slate-400 dark:shadow-black/40 space-y-3",
         className
       )}
     >

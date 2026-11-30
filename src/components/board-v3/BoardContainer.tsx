@@ -175,7 +175,7 @@ export default function BoardContainer({
         "rounded-[4px] overflow-hidden",
         isTutorial
           ? "w-[360px] h-[360px]"
-          : "w-[360px] h-[360px] lg:w-[600px] lg:h-[600px] cursor-pointer relative",
+          : "game-board-surface w-[360px] h-[360px] lg:w-[600px] lg:h-[600px] cursor-pointer relative",
         {
           "rotate-180": flipped,
         }

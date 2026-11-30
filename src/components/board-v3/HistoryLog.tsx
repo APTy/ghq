@@ -129,7 +129,7 @@ export function HistoryLog({
                 key={overallMoveIndex}
                 id={`move-${overallMoveIndex}`}
                 className={cn(
-                  "inline-flex justify-between items-center hover:bg-accent px-2 py-0.5 text-xs text-foreground",
+                  "inline-flex justify-between items-center hover:bg-accent px-2 py-0.5 text-sm text-foreground",
                   turnIndex % 2 === 0 ? "bg-muted/50" : "",
                   overallMoveIndex === seekIndex - 1 && "bg-accent",
                   moveIndex === turn.moves.length - 1 && turn.elapsedSecs > 0
@@ -140,7 +140,7 @@ export function HistoryLog({
                 onClick={() => onMoveClick(overallMoveIndex + 1)}
               >
                 <div className="flex items-center space-x-3">
-                  <span className="text-muted-foreground text-xxs w-2">
+                  <span className="text-muted-foreground text-xs w-2">
                     {moveIndex === turn.moves.length - 1 && turnIndex + 1}
                   </span>
                   <div className="inline-flex items-center space-x-1 text-foreground">
@@ -160,7 +160,7 @@ export function HistoryLog({
                         duration={turn.elapsedSecs}
                         player={player}
                       />
-                      <div className="text-muted-foreground text-xxs font-semibold">
+                      <div className="text-muted-foreground text-xs font-semibold">
                         {elapsedSecsToString(turn.elapsedSecs)}
                       </div>
                     </div>
@@ -171,7 +171,7 @@ export function HistoryLog({
         )}
 
         {gameover && (
-          <div className="inline-flex space-x-2 items-center py-0.5 px-1 font-semibold text-sm text-foreground">
+          <div className="inline-flex space-x-2 items-center py-0.5 px-1 font-semibold text-base text-foreground">
             {gameover.status === "DRAW" && "Game ended in a draw"}
             {gameover.winner && (
               <>

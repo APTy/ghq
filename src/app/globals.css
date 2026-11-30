@@ -40,9 +40,9 @@ body {
   background: repeating-linear-gradient(
     45deg,
     /* Diagonal stripes */ var(--bombard-red),
-    /* Start with red */ var(--bombard-red) 20px,
-    /* Wider red stripe width */ var(--bombard-blue) 20px,
-    /* Start of blue */ var(--bombard-blue) 40px /* Wider blue stripe width */
+    /* Start with red */ var(--bombard-red) var(--board-stripe-width, 20px),
+    /* Wider red stripe width */ var(--bombard-blue) var(--board-stripe-width, 20px),
+    /* Start of blue */ var(--bombard-blue) calc(2 * var(--board-stripe-width, 20px)) /* Wider blue stripe width */
   );
 }
 
@@ -51,9 +51,9 @@ body {
   background: repeating-linear-gradient(
     45deg,
     /* Diagonal stripes */ var(--bombard-red),
-    /* Start with red */ var(--bombard-red) 20px,
-    /* Wider red stripe width */ var(--bombard-neutral) 20px,
-    /* Start of transparent */ var(--bombard-neutral) 40px /* Wider transparent stripe width */
+    /* Start with red */ var(--bombard-red) var(--board-stripe-width, 20px),
+    /* Wider red stripe width */ var(--bombard-neutral) var(--board-stripe-width, 20px),
+    /* Start of transparent */ var(--bombard-neutral) calc(2 * var(--board-stripe-width, 20px)) /* Wider transparent stripe width */
   );
 }
 
@@ -62,9 +62,9 @@ body {
   background: repeating-linear-gradient(
     45deg,
     /* Diagonal stripes */ var(--bombard-blue),
-    /* Start with blue */ var(--bombard-blue) 20px,
-    /* Wider blue stripe width */ var(--bombard-neutral) 20px,
-    /* Start of transparent */ var(--bombard-neutral) 40px /* Wider transparent stripe width */
+    /* Start with blue */ var(--bombard-blue) var(--board-stripe-width, 20px),
+    /* Wider blue stripe width */ var(--bombard-neutral) var(--board-stripe-width, 20px),
+    /* Start of transparent */ var(--bombard-neutral) calc(2 * var(--board-stripe-width, 20px)) /* Wider transparent stripe width */
   );
 }
 
@@ -173,5 +173,107 @@ body {
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/* Desktop keeps both players and their reserves beside a viewport-sized board.
+   Mobile and tutorial boards retain their vertical layout. */
+@media (min-width: 1024px) {
+  .game-layout {
+    --game-sidebar-width: clamp(220px, 26vw, 500px);
+    --game-reserve-size: clamp(56px, calc(6.25vw - 8px), 72px);
+    --game-player-width: calc(3 * var(--game-reserve-size) + 24px);
+    --game-board-size: min(calc(100dvh - 96px), calc(100vw - var(--game-sidebar-width) - var(--game-player-width) - 48px));
+  }
+
+  .game-layout > .game-sidebar {
+    width: var(--game-sidebar-width);
+    flex-shrink: 0;
+  }
+
+  .game-layout > .game-play-area {
+    display: grid;
+    grid-template-columns: var(--game-player-width) var(--game-board-size);
+    grid-template-rows: repeat(2, calc(var(--game-board-size) / 2)) auto;
+    column-gap: 12px;
+    row-gap: 0;
+    width: auto;
+    overflow: visible;
+    margin: 16px 12px;
+    flex-shrink: 0;
+  }
+
+  .game-play-area .game-player {
+    grid-column: 1;
+    min-width: 0;
+    padding: 8px 0;
+  }
+
+  .game-play-area .game-player-top {
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .game-play-area .game-player-bottom {
+    grid-row: 2;
+    align-self: end;
+  }
+
+  .game-play-area .game-player-content {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .game-play-area .game-player-bottom .game-player-content {
+    flex-direction: column-reverse;
+  }
+
+  .game-play-area .game-player-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 0 4px;
+    min-width: 0;
+  }
+
+  .game-play-area .game-player-name {
+    flex: none;
+    flex-wrap: wrap;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .game-play-area .game-reserve-bank {
+    display: grid;
+    grid-template-columns: repeat(3, var(--game-reserve-size));
+    gap: 4px;
+  }
+
+  .game-play-area .game-player-reserves .game-reserve-bank > div {
+    width: var(--game-reserve-size) !important;
+    height: var(--game-reserve-size) !important;
+  }
+
+  .game-play-area .game-player-reserves img {
+    width: calc(var(--game-reserve-size) * 0.78);
+    height: auto;
+  }
+
+  .game-board-column {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+
+  .game-play-area .game-board-surface {
+    --board-stripe-width: max(20px, calc(var(--game-board-size) / 32));
+    width: var(--game-board-size);
+    height: var(--game-board-size);
+    flex-shrink: 0;
+  }
+
+  .game-board-controls {
+    grid-column: 2;
+    grid-row: 3;
+    padding-top: 12px;
   }
 }
