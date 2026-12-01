@@ -13,6 +13,7 @@ const CountdownTimer = ({
   game: GameClient;
 }) => {
   const { timeControl } = game;
+  const ticking = active && !game.isReplayMode;
   const [remainingTime, setRemainingTime] = useState<number | null>(null);
 
   useEffect(() => {
@@ -21,34 +22,37 @@ const CountdownTimer = ({
   }, []);
 
   useEffect(() => {
-    const timeLeft = game.getPlayerTimeLeftMs(player, active);
+    const timeLeft = game.getPlayerTimeLeftMs(player, ticking);
     if (timeLeft === null) return;
 
     // Update the remaining time when elapsed changes, even if it's not our turn.
     setRemainingTime(timeLeft);
 
-    // If the turn is not active, exit the effect without starting the countdown.
-    if (!active) return;
+    // Replay clocks show the active turn without advancing time.
+    if (!ticking) return;
 
-    // Set up the countdown interval only when `active` is true.
+    // Set up the countdown interval only for a live, active turn.
     const intervalId = setInterval(() => {
       const timeLeft = game.getPlayerTimeLeftMs(player, true);
       if (timeLeft === null) return;
       setRemainingTime(timeLeft);
 
-      if (timeLeft === 0) {
+      if (timeLeft <= 0) {
         clearInterval(intervalId);
       }
-    }, 1000);
+    }, 100);
 
-    // Clean up interval when `active` becomes false or when the component unmounts.
+    // Clean up when ticking stops or when the component unmounts.
     return () => clearInterval(intervalId);
-  }, [timeControl, active, game.turn]);
+  }, [timeControl, ticking, game.turn]);
 
   const formatTime = (timeInMs: number | null) => {
-    if (!timeControl || timeControl.time === 0) return "∞";
+    if (!timeControl || timeControl.time === 0) return "-";
     if (timeInMs === null) return "";
-    if (timeInMs <= 0) return "0:00";
+    if (timeInMs < 10000) {
+      const tenths = Math.floor(Math.max(0, timeInMs) / 100);
+      return `0:0${Math.floor(tenths / 10)}.${tenths % 10}`;
+    }
 
     const totalSeconds = Math.floor(timeInMs / 1000);
     const minutes = Math.floor(totalSeconds / 60);
@@ -64,11 +68,13 @@ const CountdownTimer = ({
       <div
         className={classNames(
           active ? "bg-gray-900" : "bg-gray-500",
-          "rounded-xl px-4 text-2xl font-mono",
+          "w-36 shrink-0 rounded-xl px-4 text-right text-2xl tabular-nums",
           player === "BLUE" ? "text-blue-300" : "text-red-300"
         )}
       >
-        <p>{formatTime(remainingTime)}</p>
+        <p className={!timeControl || timeControl.time === 0 ? "text-center" : undefined}>
+          {formatTime(remainingTime)}
+        </p>
       </div>
     </div>
   );

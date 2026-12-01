@@ -109,11 +109,7 @@ export default function Reserve({
               active={currentPlayerTurn === player && !game.gameover}
             />
             <CountdownTimer
-              active={
-                currentPlayerTurn === player &&
-                !game.gameover &&
-                !game.isReplayMode
-              }
+              active={currentPlayerTurn === player && !game.gameover}
               player={player}
               game={game}
             />

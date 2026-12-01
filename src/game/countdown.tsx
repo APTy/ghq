@@ -40,14 +40,18 @@ const CountdownTimer = ({
       if (newRemainingTime === 0) {
         clearInterval(intervalId);
       }
-    }, 1000);
+    }, 100);
 
     // Clean up interval when `active` becomes false or when the component unmounts.
     return () => clearInterval(intervalId);
   }, [startDate, totalTimeAllowed, elapsed, active]);
 
   const formatTime = (timeInMs: number) => {
-    if (totalTimeAllowed === 0) return "∞";
+    if (totalTimeAllowed === 0) return "-";
+    if (timeInMs < 10000) {
+      const tenths = Math.floor(Math.max(0, timeInMs) / 100);
+      return `0:0${Math.floor(tenths / 10)}.${tenths % 10}`;
+    }
 
     const totalSeconds = Math.floor(timeInMs / 1000);
     const minutes = Math.floor(totalSeconds / 60);
@@ -63,14 +67,16 @@ const CountdownTimer = ({
       <div
         className={classNames(
           active ? "bg-gray-900" : "bg-gray-500",
-          "rounded-xl px-4 text-2xl font-mono",
+          "w-36 shrink-0 rounded-xl px-4 text-right text-2xl tabular-nums",
           player === "BLUE" ? "text-blue-300" : "text-red-300"
         )}
       >
         {isReplayMode ? (
           <p className="w-[72px] h-[32px]"> </p>
         ) : (
-          <p>{formatTime(remainingTime)}</p>
+          <p className={totalTimeAllowed === 0 ? "text-center" : undefined}>
+            {formatTime(remainingTime)}
+          </p>
         )}
       </div>
     </div>
