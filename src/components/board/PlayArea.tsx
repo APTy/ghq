@@ -41,9 +41,7 @@ export default function PlayArea(
     () => playerIdToPlayer(ctx.currentPlayer),
     [ctx.currentPlayer]
   );
-  const { measureRef, squareSize, pieceSize } = useBoardDimensions(
-    G.isTutorial
-  );
+  const { measureRef, squareSize, pieceSize } = useBoardDimensions();
 
   // TODO(tyler): allow spectators to choose which side to view
   const defaultPlayerPOV = "RED";
@@ -111,7 +109,7 @@ export default function PlayArea(
     <div
       className={
         G.isTutorial
-          ? "flex flex-col w-[360px]"
+          ? "flex flex-col w-[360px] lg:w-[600px]"
           : classNames(
               "flex flex-col w-[360px] md:w-[600px] lg:w-[600px] overflow-x-hidden overflow-y-auto gap-1",
               className
@@ -200,7 +198,7 @@ function playerIdToPlayer(playerId: string): Player {
   return playerId === "0" ? "RED" : "BLUE";
 }
 
-function useBoardDimensions(preferSmall: boolean) {
+function useBoardDimensions() {
   const [measureRef, { width, height }] = useMeasure();
 
   const [squareSize, pieceSize] = useMemo(() => {
@@ -215,14 +213,6 @@ function useBoardDimensions(preferSmall: boolean) {
       return [squareSizes.small, pieceSizes.small];
     }
   }, [width, height]);
-
-  if (preferSmall) {
-    return {
-      measureRef,
-      squareSize: squareSizes.small,
-      pieceSize: pieceSizes.small,
-    };
-  }
 
   return { measureRef, squareSize, pieceSize };
 }

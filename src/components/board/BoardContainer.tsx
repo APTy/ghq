@@ -174,7 +174,7 @@ export default function BoardContainer({
       className={classNames(
         "rounded-[4px] overflow-hidden",
         isTutorial
-          ? "w-[360px] h-[360px]"
+          ? "w-[360px] h-[360px] lg:w-[600px] lg:h-[600px]"
           : "w-[360px] h-[360px] lg:w-[600px] lg:h-[600px] cursor-pointer relative",
         {
           "rotate-180": flipped,
