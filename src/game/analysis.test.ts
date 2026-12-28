@@ -1,4 +1,4 @@
-import { AnalysisResult, CpuAnalysisClient } from "./analysis";
+import { AnalysisResult, BotClient, CpuAnalysisClient } from "./analysis";
 import {
   afterEach,
   beforeEach,
@@ -103,4 +103,43 @@ describe("CPU analysis worker lifecycle", () => {
     workers[0].emit({ id: 2, type: "result", result: result("position-a") });
     await deep;
   });
+});
+
+it("sends a new play request for repeated positions and cancels pending play on disposal", async () => {
+  const worker = new FakeWorker();
+  const client = new BotClient(() => worker as unknown as Worker);
+  const options = { difficulty: "medium" as const, turn: 4, timeMs: 250 };
+  const reply = { state: "A", turnMoves: ["a8a7"], elapsedMs: 80 };
+  const first = client.play("A", options);
+  expect(worker.postMessage).toHaveBeenCalledWith({ id: 1, state: "A", options });
+  worker.emit({ id: 1, type: "result", result: reply });
+  expect(await first).toEqual(reply);
+  const again = client.play("A", options);
+  expect(worker.postMessage).toHaveBeenCalledTimes(2);
+  client.dispose();
+  await expect(again).rejects.toMatchObject({ name: "AbortError" });
+  expect(worker.terminate).toHaveBeenCalledTimes(1);
+});
+
+it("terminates a stalled bot worker and accepts a retry from a fresh worker", async () => {
+  jest.useFakeTimers();
+  const workers = [new FakeWorker(), new FakeWorker()];
+  let index = 0;
+  const client = new BotClient(() => workers[index++] as unknown as Worker);
+  const options = { difficulty: "easy" as const, turn: 2, timeMs: 150 };
+  try {
+    const pending = client.play("position", options);
+    const timeout = expect(pending).rejects.toThrow("took too long");
+    await jest.advanceTimersByTimeAsync(60150);
+    await timeout;
+    expect(workers[0].terminate).toHaveBeenCalledTimes(1);
+
+    const retry = client.play("position", options);
+    const reply = { state: "position", turnMoves: ["skip"], elapsedMs: 10 };
+    workers[1].emit({ id: 2, type: "result", result: reply });
+    await expect(retry).resolves.toEqual(reply);
+  } finally {
+    client.dispose();
+    jest.useRealTimers();
+  }
 });
